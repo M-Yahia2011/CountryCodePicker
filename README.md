@@ -13,6 +13,8 @@ A flutter package for showing a country code selector.
 
 It supports i18n for 70 languages.
 
+The 22 Arab League flag PNGs are 240-pixel renders from the public-domain SVGs in [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad/svg). The other flags retain their existing assets.
+
 Check the example on web! https://imtoori.dev/CountryCodePicker/#/
 
 <img src="https://raw.githubusercontent.com/Salvatore-Giordano/CountryCodePicker/master/screenshots/screen1.png" width="240"/>
@@ -22,7 +24,12 @@ Check the example on web! https://imtoori.dev/CountryCodePicker/#/
 
 Just put the component in your application setting the onChanged callback.
 
+Import `package:material_ui/material_ui.dart` for Material widgets and types used with this package. Version 4 requires Flutter 3.47 or later. If your app still uses `package:flutter/material.dart`, migrate its Material imports too; the two libraries define different types.
+
 ```dart
+
+import 'package:country_code_picker/country_code_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 @override
  Widget build(BuildContext context) => new Scaffold(
@@ -133,10 +140,9 @@ Just add the `CountryLocalizations.delegate` in the list of your app delegates
         Locale("vi"),
         Locale("zh")
       ],
-      localizationsDelegates: [
+      localizationsDelegates: const [
         CountryLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
 ```
 
