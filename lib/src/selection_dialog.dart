@@ -76,8 +76,8 @@ class _SelectionDialogState extends State<SelectionDialog> {
   Widget build(BuildContext context) => Center(
     child: Container(
       clipBehavior: Clip.hardEdge,
-      width: widget.size?.width ?? MediaQuery.of(context).size.width * 0.8,
-      height: widget.size?.height ?? MediaQuery.of(context).size.height * 0.85,
+      // width: widget.size?.width ?? MediaQuery.of(context).size.width * 0.8,
+      // height: widget.size?.height ?? MediaQuery.of(context).size.height * 0.85,
       decoration:
           widget.boxDecoration ??
           BoxDecoration(
