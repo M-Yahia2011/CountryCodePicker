@@ -71,13 +71,17 @@ class SelectionDialog extends StatefulWidget {
 class _SelectionDialogState extends State<SelectionDialog> {
   /// this is useful for filtering purpose
   late List<CountryCode> filteredElements;
+  bool hasSearchText = false;
+
+  int get visibleFavoriteCount =>
+      hasSearchText ? 0 : widget.favoriteElements.length;
 
   @override
   Widget build(BuildContext context) => Center(
     child: Container(
       clipBehavior: Clip.hardEdge,
-      width: widget.size?.width ?? MediaQuery.of(context).size.width * 0.8,
-      height: widget.size?.height ?? MediaQuery.of(context).size.height * 0.85,
+      width: widget.size?.width ?? MediaQuery.of(context).size.width * 0.7,
+      height: widget.size?.height ?? MediaQuery.of(context).size.height * 0.6,
       decoration:
           widget.boxDecoration ??
           BoxDecoration(
@@ -85,8 +89,8 @@ class _SelectionDialogState extends State<SelectionDialog> {
                 widget.backgroundColor ??
                 Theme.of(context).dialogTheme.backgroundColor ??
                 Theme.of(context).colorScheme.surface,
-            border: Border.all(color: Colors.white24),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            // border: Border.all(color: Colors.white24),
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
           ),
       child: Stack(
         children: [
@@ -94,33 +98,39 @@ class _SelectionDialogState extends State<SelectionDialog> {
             children: [
               SizedBox(height: widget.hideCloseIcon ? 16 : 56),
               if (!widget.hideSearch)
-                Padding(
-                  padding: widget.searchPadding,
-                  child: TextField(
-                    style: widget.searchStyle,
-                    decoration: widget.searchDecoration,
-                    onChanged: _filterElements,
-                  ),
+                Column(
+                  children: [
+                    Padding(
+                      padding: widget.searchPadding,
+                      child: TextField(
+                        style: widget.searchStyle,
+                        decoration: widget.searchDecoration,
+                        onChanged: _filterElements,
+                        cursorColor: const Color(0xFFCCDADA),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
               Expanded(
                 child: ListView.builder(
                   itemCount:
-                      widget.favoriteElements.length +
-                      (widget.favoriteElements.isEmpty ? 0 : 1) +
+                      visibleFavoriteCount +
+                      (visibleFavoriteCount == 0 ? 0 : 1) +
                       (filteredElements.isEmpty ? 1 : filteredElements.length),
                   itemBuilder: (context, index) {
-                    if (index < widget.favoriteElements.length) {
+                    if (index < visibleFavoriteCount) {
                       return _CountryOption(
                         country: widget.favoriteElements[index],
                         dialog: widget,
                         onTap: _selectItem,
                       );
                     }
-                    if (widget.favoriteElements.isNotEmpty) {
-                      if (index == widget.favoriteElements.length) {
+                    if (visibleFavoriteCount > 0) {
+                      if (index == visibleFavoriteCount) {
                         return const Divider();
                       }
-                      index -= widget.favoriteElements.length + 1;
+                      index -= visibleFavoriteCount + 1;
                     }
                     if (filteredElements.isEmpty) {
                       return widget.emptySearchBuilder?.call(context) ??
@@ -168,8 +178,9 @@ class _SelectionDialogState extends State<SelectionDialog> {
   }
 
   void _filterElements(String s) {
-    s = s.toUpperCase();
     setState(() {
+      hasSearchText = s.isNotEmpty;
+      s = s.toUpperCase();
       filteredElements = widget.elements
           .where(
             (e) =>

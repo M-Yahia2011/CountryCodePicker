@@ -2,7 +2,6 @@
 
 - Migrate Material widgets and public Material types to `package:material_ui/material_ui.dart`.
 - Require Dart 3.13 and Flutter 3.47 or later. Apps using this package must use `material_ui` types in their integrations.
-- Replace the 22 Arab League flag PNGs with sharper 240-pixel renders.
 
 ## 3.0.0 - March 10 2023
 

@@ -142,16 +142,18 @@ class CountryCodePicker extends StatefulWidget {
   State<StatefulWidget> createState() {
     List<Map<String, String>> jsonList = countryList;
 
-    List<CountryCode> elements =
-        jsonList.map((json) => CountryCode.fromJson(json)).toList();
+    List<CountryCode> elements = jsonList
+        .map((json) => CountryCode.fromJson(json))
+        .toList();
 
     if (comparator != null) {
       elements.sort(comparator);
     }
 
     if (countryFilter != null && countryFilter!.isNotEmpty) {
-      final uppercaseCustomList =
-          countryFilter!.map((criteria) => criteria.toUpperCase()).toList();
+      final uppercaseCustomList = countryFilter!
+          .map((criteria) => criteria.toUpperCase())
+          .toList();
       elements = elements
           .where(
             (criteria) =>
@@ -218,7 +220,8 @@ class CountryCodePickerState extends State<CountryCodePicker> {
                     widget.showOnlyCountryWhenClosed
                         ? selectedItem!.toCountryStringOnly()
                         : selectedItem.toString(),
-                    style: widget.textStyle ??
+                    style:
+                        widget.textStyle ??
                         Theme.of(context).textTheme.labelLarge,
                     overflow: widget.textOverflow,
                   ),
@@ -309,13 +312,11 @@ class CountryCodePickerState extends State<CountryCodePicker> {
   }
 
   void showCountryCodePickerDialog() async {
-    final item = await showDialog(
+    final item = await showDialog<CountryCode>(
       barrierColor: widget.barrierColor ?? Colors.grey.withValues(alpha: 0.5),
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: EdgeInsets.zero,
+      builder: (context) => Material(
+        type: MaterialType.transparency,
         child: SelectionDialog(
           elements,
           favoriteElements,

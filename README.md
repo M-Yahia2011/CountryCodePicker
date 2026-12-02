@@ -13,8 +13,6 @@ A flutter package for showing a country code selector.
 
 It supports i18n for 70 languages.
 
-The 22 Arab League flag PNGs are 240-pixel renders from the public-domain SVGs in [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad/svg). The other flags retain their existing assets.
-
 Check the example on web! https://imtoori.dev/CountryCodePicker/#/
 
 <img src="https://raw.githubusercontent.com/Salvatore-Giordano/CountryCodePicker/master/screenshots/screen1.png" width="240"/>
