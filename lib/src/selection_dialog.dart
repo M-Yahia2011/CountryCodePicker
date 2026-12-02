@@ -19,6 +19,7 @@ class SelectionDialog extends StatefulWidget {
   final bool hideSearch;
   final bool hideCloseIcon;
   final Icon? closeIcon;
+  final BoxDecoration? closeButtonDecoration;
 
   /// Background color of SelectionDialog
   final Color? backgroundColor;
@@ -52,8 +53,11 @@ class SelectionDialog extends StatefulWidget {
     this.hideSearch = false,
     this.hideCloseIcon = false,
     this.closeIcon,
-    this.dialogItemPadding =
-        const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+    this.closeButtonDecoration,
+    this.dialogItemPadding = const EdgeInsets.symmetric(
+      horizontal: 24,
+      vertical: 8,
+    ),
     this.searchPadding = const EdgeInsets.symmetric(horizontal: 24),
   })  : searchDecoration = searchDecoration.prefixIcon == null
             ? searchDecoration.copyWith(prefixIcon: const Icon(Icons.search))
@@ -69,135 +73,99 @@ class _SelectionDialogState extends State<SelectionDialog> {
   late List<CountryCode> filteredElements;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(0.0),
+  Widget build(BuildContext context) => Center(
         child: Container(
           clipBehavior: Clip.hardEdge,
-          width: widget.size?.width ?? MediaQuery.of(context).size.width,
+          width: widget.size?.width ?? MediaQuery.of(context).size.width * 0.8,
           height:
               widget.size?.height ?? MediaQuery.of(context).size.height * 0.85,
           decoration: widget.boxDecoration ??
               BoxDecoration(
-                color: widget.backgroundColor ?? Colors.white,
-                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.barrierColor ?? Colors.grey.withOpacity(1),
-                    spreadRadius: 5,
-                    blurRadius: 7,
-                    offset: const Offset(0, 3), // changes position of shadow
+                color: widget.backgroundColor ??
+                    Theme.of(context).dialogTheme.backgroundColor ??
+                    Theme.of(context).colorScheme.surface,
+                border: Border.all(color: Colors.white24),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
+              ),
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  SizedBox(height: widget.hideCloseIcon ? 16 : 56),
+                  if (!widget.hideSearch)
+                    Padding(
+                      padding: widget.searchPadding,
+                      child: TextField(
+                        style: widget.searchStyle,
+                        decoration: widget.searchDecoration,
+                        onChanged: _filterElements,
+                      ),
+                    ),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: widget.favoriteElements.length +
+                          (widget.favoriteElements.isEmpty ? 0 : 1) +
+                          (filteredElements.isEmpty
+                              ? 1
+                              : filteredElements.length),
+                      itemBuilder: (context, index) {
+                        if (index < widget.favoriteElements.length) {
+                          return _CountryOption(
+                            country: widget.favoriteElements[index],
+                            dialog: widget,
+                            onTap: _selectItem,
+                          );
+                        }
+                        if (widget.favoriteElements.isNotEmpty) {
+                          if (index == widget.favoriteElements.length) {
+                            return const Divider();
+                          }
+                          index -= widget.favoriteElements.length + 1;
+                        }
+                        if (filteredElements.isEmpty) {
+                          return widget.emptySearchBuilder?.call(context) ??
+                              Center(
+                                child: Text(
+                                  CountryLocalizations.of(context)
+                                          ?.translate('no_country') ??
+                                      'No country found',
+                                ),
+                              );
+                        }
+                        return _CountryOption(
+                          country: filteredElements[index],
+                          dialog: widget,
+                          onTap: _selectItem,
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
               if (!widget.hideCloseIcon)
-                IconButton(
-                  padding: const EdgeInsets.all(0),
-                  iconSize: 20,
-                  icon: widget.closeIcon!,
-                  onPressed: () => Navigator.pop(context),
-                ),
-              if (!widget.hideSearch)
-                Padding(
-                  padding: widget.searchPadding,
-                  child: TextField(
-                    style: widget.searchStyle,
-                    decoration: widget.searchDecoration,
-                    onChanged: _filterElements,
+                Positioned(
+                  top: 16,
+                  left: 16,
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: widget.closeButtonDecoration ??
+                          BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black45),
+                          ),
+                      child:
+                          widget.closeIcon ?? const Icon(Icons.close, size: 20),
+                    ),
                   ),
                 ),
-              Expanded(
-                child: ListView(
-                  children: [
-                    widget.favoriteElements.isEmpty
-                        ? const DecoratedBox(decoration: BoxDecoration())
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ...widget.favoriteElements.map((f) => InkWell(
-                                  onTap: () {
-                                    _selectItem(f);
-                                  },
-                                  child: Padding(
-                                    padding: widget.dialogItemPadding,
-                                    child: _buildOption(f),
-                                  ))),
-                              const Divider(),
-                            ],
-                          ),
-                    if (filteredElements.isEmpty)
-                      _buildEmptySearchWidget(context)
-                    else
-                      ...filteredElements.map((e) => InkWell(
-                          onTap: () {
-                            _selectItem(e);
-                          },
-                          child: Padding(
-                            padding: widget.dialogItemPadding,
-                            child: _buildOption(e),
-                          ))),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
       );
-
-  Widget _buildOption(CountryCode e) {
-    return SizedBox(
-      width: 400,
-      child: Flex(
-        direction: Axis.horizontal,
-        children: <Widget>[
-          Expanded(
-            flex: 4,
-            child: Container(
-              alignment: Alignment.centerRight,
-              child: Text(
-                widget.showCountryOnly!
-                    ? e.toCountryStringOnly()
-                    : e.toLongString(),
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.right,
-                overflow: TextOverflow.fade,
-                style: widget.textStyle,
-                maxLines: 1,
-              ),
-            ),
-          ),
-          if (widget.showFlag!)
-            Flexible(
-              child: Container(
-                margin: const EdgeInsets.only(right: 16.0),
-                decoration: widget.flagDecoration,
-                clipBehavior:
-                    widget.flagDecoration == null ? Clip.none : Clip.hardEdge,
-                child: Image.asset(
-                  e.flagUri!,
-                  package: 'country_code_picker',
-                  width: widget.flagWidth,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptySearchWidget(BuildContext context) {
-    if (widget.emptySearchBuilder != null) {
-      return widget.emptySearchBuilder!(context);
-    }
-
-    return Center(
-      child: Text(CountryLocalizations.of(context)?.translate('no_country') ??
-          'No country found'),
-    );
-  }
 
   @override
   void initState() {
@@ -209,15 +177,77 @@ class _SelectionDialogState extends State<SelectionDialog> {
     s = s.toUpperCase();
     setState(() {
       filteredElements = widget.elements
-          .where((e) =>
-              e.code!.contains(s) ||
-              e.dialCode!.contains(s) ||
-              e.name!.toUpperCase().contains(s))
+          .where(
+            (e) =>
+                e.code!.contains(s) ||
+                e.dialCode!.contains(s) ||
+                e.name!.toUpperCase().contains(s),
+          )
           .toList();
     });
   }
 
   void _selectItem(CountryCode e) {
     Navigator.pop(context, e);
+  }
+}
+
+class _CountryOption extends StatelessWidget {
+  final CountryCode country;
+  final SelectionDialog dialog;
+  final ValueChanged<CountryCode> onTap;
+
+  const _CountryOption({
+    required this.country,
+    required this.dialog,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: () => onTap(country),
+        child:
+            Padding(padding: dialog.dialogItemPadding, child: _buildOption()),
+      );
+
+  Widget _buildOption() {
+    return SizedBox(
+      width: 400,
+      child: Flex(
+        direction: Axis.horizontal,
+        children: <Widget>[
+          Expanded(
+            flex: 4,
+            child: Container(
+              alignment: Alignment.centerRight,
+              child: Text(
+                dialog.showCountryOnly == true
+                    ? country.toCountryStringOnly()
+                    : country.toLongString(),
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.fade,
+                style: dialog.textStyle,
+                maxLines: 1,
+              ),
+            ),
+          ),
+          if (dialog.showFlag == true)
+            Flexible(
+              child: Container(
+                margin: const EdgeInsets.only(right: 16.0),
+                decoration: dialog.flagDecoration,
+                clipBehavior:
+                    dialog.flagDecoration == null ? Clip.none : Clip.hardEdge,
+                child: Image.asset(
+                  country.flagUri!,
+                  package: 'country_code_picker',
+                  width: dialog.flagWidth,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

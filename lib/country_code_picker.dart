@@ -28,6 +28,7 @@ class CountryCodePicker extends StatefulWidget {
   final bool enabled;
   final TextOverflow textOverflow;
   final Icon closeIcon;
+  final BoxDecoration? closeButtonDecoration;
 
   /// Barrier color of ModalBottomSheet
   final Color? barrierColor;
@@ -126,8 +127,12 @@ class CountryCodePicker extends StatefulWidget {
     this.dialogSize,
     this.dialogBackgroundColor,
     this.closeIcon = const Icon(Icons.close),
+    this.closeButtonDecoration,
     this.countryList = codes,
-    this.dialogItemPadding = const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+    this.dialogItemPadding = const EdgeInsets.symmetric(
+      horizontal: 24,
+      vertical: 8,
+    ),
     this.searchPadding = const EdgeInsets.symmetric(horizontal: 24),
     Key? key,
   }) : super(key: key);
@@ -148,10 +153,12 @@ class CountryCodePicker extends StatefulWidget {
       final uppercaseCustomList =
           countryFilter!.map((criteria) => criteria.toUpperCase()).toList();
       elements = elements
-          .where((criteria) =>
-              uppercaseCustomList.contains(criteria.code) ||
-              uppercaseCustomList.contains(criteria.name) ||
-              uppercaseCustomList.contains(criteria.dialCode))
+          .where(
+            (criteria) =>
+                uppercaseCustomList.contains(criteria.code) ||
+                uppercaseCustomList.contains(criteria.name) ||
+                uppercaseCustomList.contains(criteria.dialCode),
+          )
           .toList();
     }
 
@@ -221,14 +228,15 @@ class CountryCodePickerState extends State<CountryCodePicker> {
                   flex: widget.alignLeft ? 0 : 1,
                   fit: widget.alignLeft ? FlexFit.tight : FlexFit.loose,
                   child: Padding(
-                      padding: widget.alignLeft
-                          ? const EdgeInsets.only(right: 16.0, left: 8.0)
-                          : const EdgeInsets.only(right: 16.0),
-                      child: Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.grey,
-                        size: widget.flagWidth,
-                      )),
+                    padding: widget.alignLeft
+                        ? const EdgeInsets.only(right: 16.0, left: 8.0)
+                        : const EdgeInsets.only(right: 16.0),
+                    child: Icon(
+                      Icons.arrow_drop_down,
+                      color: Colors.grey,
+                      size: widget.flagWidth,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -253,13 +261,14 @@ class CountryCodePickerState extends State<CountryCodePicker> {
     if (oldWidget.initialSelection != widget.initialSelection) {
       if (widget.initialSelection != null) {
         selectedItem = elements.firstWhere(
-            (criteria) =>
-                (criteria.code!.toUpperCase() ==
-                    widget.initialSelection!.toUpperCase()) ||
-                (criteria.dialCode == widget.initialSelection) ||
-                (criteria.name!.toUpperCase() ==
-                    widget.initialSelection!.toUpperCase()),
-            orElse: () => elements[0]);
+          (criteria) =>
+              (criteria.code!.toUpperCase() ==
+                  widget.initialSelection!.toUpperCase()) ||
+              (criteria.dialCode == widget.initialSelection) ||
+              (criteria.name!.toUpperCase() ==
+                  widget.initialSelection!.toUpperCase()),
+          orElse: () => elements[0],
+        );
       } else {
         selectedItem = elements[0];
       }
@@ -273,24 +282,29 @@ class CountryCodePickerState extends State<CountryCodePicker> {
 
     if (widget.initialSelection != null) {
       selectedItem = elements.firstWhere(
-          (item) =>
-              (item.code!.toUpperCase() ==
-                  widget.initialSelection!.toUpperCase()) ||
-              (item.dialCode == widget.initialSelection) ||
-              (item.name!.toUpperCase() ==
-                  widget.initialSelection!.toUpperCase()),
-          orElse: () => elements[0]);
+        (item) =>
+            (item.code!.toUpperCase() ==
+                widget.initialSelection!.toUpperCase()) ||
+            (item.dialCode == widget.initialSelection) ||
+            (item.name!.toUpperCase() ==
+                widget.initialSelection!.toUpperCase()),
+        orElse: () => elements[0],
+      );
     } else {
       selectedItem = elements[0];
     }
 
     favoriteElements = elements
-        .where((item) =>
-            widget.favorite.firstWhereOrNull((criteria) =>
-                item.code!.toUpperCase() == criteria.toUpperCase() ||
-                item.dialCode == criteria ||
-                item.name!.toUpperCase() == criteria.toUpperCase()) !=
-            null)
+        .where(
+          (item) =>
+              widget.favorite.firstWhereOrNull(
+                (criteria) =>
+                    item.code!.toUpperCase() == criteria.toUpperCase() ||
+                    item.dialCode == criteria ||
+                    item.name!.toUpperCase() == criteria.toUpperCase(),
+              ) !=
+              null,
+        )
         .toList();
   }
 
@@ -298,29 +312,31 @@ class CountryCodePickerState extends State<CountryCodePicker> {
     final item = await showDialog(
       barrierColor: widget.barrierColor ?? Colors.grey.withOpacity(0.5),
       context: context,
-      builder: (context) => Center(
-        child: Dialog(
-          child: SelectionDialog(
-            elements,
-            favoriteElements,
-            showCountryOnly: widget.showCountryOnly,
-            emptySearchBuilder: widget.emptySearchBuilder,
-            searchDecoration: widget.searchDecoration,
-            searchStyle: widget.searchStyle,
-            textStyle: widget.dialogTextStyle,
-            boxDecoration: widget.boxDecoration,
-            showFlag: widget.showFlagDialog ?? widget.showFlag,
-            flagWidth: widget.flagWidth,
-            size: widget.dialogSize,
-            backgroundColor: widget.dialogBackgroundColor,
-            barrierColor: widget.barrierColor,
-            hideSearch: widget.hideSearch,
-            hideCloseIcon: widget.hideCloseIcon,
-            closeIcon: widget.closeIcon,
-            flagDecoration: widget.flagDecoration,
-            dialogItemPadding: widget.dialogItemPadding,
-            searchPadding: widget.searchPadding,
-          ),
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: EdgeInsets.zero,
+        child: SelectionDialog(
+          elements,
+          favoriteElements,
+          showCountryOnly: widget.showCountryOnly,
+          emptySearchBuilder: widget.emptySearchBuilder,
+          searchDecoration: widget.searchDecoration,
+          searchStyle: widget.searchStyle,
+          textStyle: widget.dialogTextStyle,
+          boxDecoration: widget.boxDecoration,
+          showFlag: widget.showFlagDialog ?? widget.showFlag,
+          flagWidth: widget.flagWidth,
+          size: widget.dialogSize,
+          backgroundColor: widget.dialogBackgroundColor,
+          barrierColor: widget.barrierColor,
+          hideSearch: widget.hideSearch,
+          hideCloseIcon: widget.hideCloseIcon,
+          closeIcon: widget.closeIcon,
+          closeButtonDecoration: widget.closeButtonDecoration,
+          flagDecoration: widget.flagDecoration,
+          dialogItemPadding: widget.dialogItemPadding,
+          searchPadding: widget.searchPadding,
         ),
       ),
     );
